@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ee">
+  <title>Resource Library</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d3129;
+      --muted: #64736a;
+      --paper: #f5f4ee;
+      --card: #fffefa;
+      --line: #e4e6dc;
+      --green: #2f6047;
+      --green-light: #e8f0e9;
+      --gold: #d7a84c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      padding: 48px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 700px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 500;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+    }
+
+    .intro { max-width: 590px; margin: 16px 0 0; color: var(--muted); }
+
+    main { padding: 30px 0 56px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.5fr) repeat(3, minmax(150px, 1fr));
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    label { display: grid; gap: 6px; color: var(--muted); font-size: .76rem; font-weight: 700; }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid #d8ddd2;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: .9rem;
+    }
+
+    input:focus, select:focus, a:focus-visible {
+      outline: 3px solid #b8d2bd;
+      outline-offset: 2px;
+    }
+
+    .results-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 25px 2px 14px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .results-bar strong { color: var(--ink); }
+    .actions { display: flex; align-items: center; gap: 16px; }
+    .status { margin: 0; font-size: .78rem; }
+    .status.error { color: #a13d2d; }
+    .reset {
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset:hover { text-decoration: underline; }
+    .refresh {
+      padding: 8px 12px;
+      border: 1px solid #cbd6cc;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--green);
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .refresh:hover { background: var(--green-light); }
+    .refresh:disabled { opacity: .6; cursor: wait; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--card);
+      box-shadow: 0 3px 12px rgb(34 49 39 / 3%);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; }
+    .tag {
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .tag.format { background: #f6efdf; color: #745a22; }
+
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 550;
+      line-height: 1.25;
+    }
+    h2 a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    h2 a:hover { color: var(--green); }
+
+    .creator { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
+    .comment { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--line); color: #48584e; font-size: .9rem; }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 40px 20px;
+      border: 1px dashed #cbd2c8;
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .data-note { margin: 18px 2px 0; color: var(--muted); font-size: .8rem; }
+
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters label:first-child { grid-column: 1 / -1; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 440px) {
+      .page { width: min(100% - 28px, 1080px); }
+      header { padding-top: 34px; }
+      .filters { grid-template-columns: 1fr; }
+      .filters label:first-child { grid-column: auto; }
+      .results-bar { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="page">
+      <p class="eyebrow">A curated collection</p>
+      <h1>Resource Library</h1>
+      <p class="intro">Explore practical resources on sheep, dairy, and small-farm living. Filter by topic, format, or information category, or search across the collection.</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="filters" aria-label="Filter resources">
+      <label>
+        Search
+        <input id="query" type="search" placeholder="Try “cheese” or “Satori Studios”" autocomplete="off">
+      </label>
+      <label>
+        Topic
+        <select id="topic"><option value="">All topics</option></select>
+      </label>
+      <label>
+        Format
+        <select id="format"><option value="">All formats</option></select>
+      </label>
+      <label>
+        Information category
+        <select id="category"><option value="">All categories</option></select>
+      </label>
+    </section>
+
+    <div class="results-bar">
+      <span id="count"></span>
+      <div class="actions">
+        <p class="status" id="status" role="status" aria-live="polite">Loading latest sheet data…</p>
+        <button class="refresh" id="refresh" type="button">Refresh</button>
+        <button class="reset" id="reset" type="button">Clear filters</button>
+      </div>
+    </div>
+    <section class="grid" id="results" aria-label="Resources"></section>
+    <p class="data-note" id="data-note"></p>
+  </main>
+
+  <script>
+    let resources = [
+      {
+        topic: "milking",
+        format: "video",
+        category: "personal experience",
+        creator: "Satori Studios",
+        name: "YOU can DO THIS! Hand-milking sheep(& goats) for the home dairy",
+        link: "https://www.youtube.com/watch?v=ymyPHF3Yw00",
+        comment: "Created by Satori Studios. She has plenty of experience with dairy sheep to share"
+      },
+      {
+        topic: "sheep husbandry",
+        format: "video",
+        category: "personal experience",
+        creator: "Satori Studios",
+        name: "How to gain the TRUST of SHEEP | Tips, Techniques, & Small Farm Living",
+        link: "https://www.youtube.com/watch?v=wN9NL1a2Dcw",
+        comment: "Created by Satori Studios. She has plenty of experience with dairy sheep to share"
+      },
+      {
+        topic: "cheese making recipes",
+        format: "video",
+        category: "personal experience",
+        creator: "Satori Studios",
+        name: "How to make a marbled cheddar cheese | sheep milk | half gallon milk cheese recipe",
+        link: "https://www.youtube.com/watch?v=RZOtlVO-xKs",
+        comment: "Created by Satori Studios. She has plenty of experience with dairy sheep to share"
+      },
+      {
+        topic: "sheep husbandry",
+        format: "video",
+        category: "personal experience",
+        creator: "Satori Studios",
+        name: "Why Your Ram's Horn Might Be Growing Into His Head",
+        link: "https://www.youtube.com/watch?v=JliNLG0tcGU",
+        comment: "Useful discussion on managing problems with sheep horns"
+      },
+      {
+        topic: "other sheep dairy",
+        format: "video",
+        category: "personal experience",
+        creator: "Satori Studios",
+        name: "Simple, easy YOGURT",
+        link: "https://www.youtube.com/watch?v=emGdVpOclWY",
+        comment: ""
+      }
+    ];
+    const sheetId = "1-6XjU8MP_8aDSoKR8YV8hg5fU98g9JcSpjR3k5dBkW8";
+    let refreshing = false;
+
+    const controls = {
+      query: document.querySelector("#query"),
+      topic: document.querySelector("#topic"),
+      format: document.querySelector("#format"),
+      category: document.querySelector("#category")
+    };
+    const results = document.querySelector("#results");
+    const count = document.querySelector("#count");
+    const status = document.querySelector("#status");
+    const refreshButton = document.querySelector("#refresh");
+    const dataNote = document.querySelector("#data-note");
+    const fields = ["topic", "format", "category"];
+
+    function populateFilters() {
+      for (const field of fields) {
+        const label = controls[field].options[0].textContent;
+        const allOption = document.createElement("option");
+        allOption.value = "";
+        allOption.textContent = label;
+        controls[field].replaceChildren(allOption);
+        const values = [...new Set(resources.map(item => item[field]).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        for (const value of values) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value[0].toLocaleUpperCase() + value.slice(1);
+          controls[field].append(option);
+        }
+      }
+    }
+
+    function makeCard(item) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      for (const [field, className] of [["topic", ""], ["format", "format"], ["category", ""]]) {
+        const tag = document.createElement("span");
+        tag.className = `tag ${className}`.trim();
+        tag.textContent = item[field] || "Not specified";
+        tags.append(tag);
+      }
+
+      const title = document.createElement("h2");
+      const link = document.createElement("a");
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.name;
+      title.append(link);
+
+      card.append(tags, title);
+      if (item.creator) {
+        const creator = document.createElement("p");
+        creator.className = "creator";
+        creator.textContent = `By ${item.creator}`;
+        card.append(creator);
+      }
+      if (item.comment) {
+        const comment = document.createElement("p");
+        comment.className = "comment";
+        comment.textContent = item.comment;
+        card.append(comment);
+      }
+      return card;
+    }
+
+    function render() {
+      const term = controls.query.value.trim().toLocaleLowerCase();
+      const filtered = resources.filter(item => {
+        const matchesFilters = fields.every(field => !controls[field].value || item[field] === controls[field].value);
+        const searchable = [item.topic, item.format, item.category, item.creator, item.name, item.comment]
+          .join(" ").toLocaleLowerCase();
+        return matchesFilters && (!term || searchable.includes(term));
+      });
+
+      count.textContent = `${filtered.length} ${filtered.length === 1 ? "resource" : "resources"}`;
+      results.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No resources match those filters. Try changing your search.";
+        results.append(empty);
+        return;
+      }
+      results.append(...filtered.map(makeCard));
+    }
+
+    function getSheetResponse() {
+      return new Promise((resolve, reject) => {
+        window.google ??= {};
+        window.google.visualization ??= {};
+        window.google.visualization.Query ??= {};
+        const responseHandler = window.google.visualization.Query;
+        const previousHandler = responseHandler.setResponse;
+        let settled = false;
+        const script = document.createElement("script");
+        const cleanup = () => {
+          window.clearTimeout(timeout);
+          script.remove();
+          if (previousHandler) responseHandler.setResponse = previousHandler;
+          else delete responseHandler.setResponse;
+        };
+        const finish = (callback, value) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          callback(value);
+        };
+        responseHandler.setResponse = response => finish(resolve, response);
+        script.onerror = () => finish(reject, new Error("Google Sheets could not be reached."));
+        const timeout = window.setTimeout(
+          () => finish(reject, new Error("Timed out while loading Google Sheets.")),
+          15000
+        );
+        const url = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`);
+        url.searchParams.set("tqx", "out:json");
+        url.searchParams.set("sheet", "Sheet1");
+        url.searchParams.set("_", Date.now());
+        script.src = url.href;
+        document.head.append(script);
+      });
+    }
+
+    function readSheet(response) {
+      if (response.status !== "ok" || !response.table) {
+        throw new Error(response.errors?.[0]?.detailed_message || "Google Sheets returned an invalid response.");
+      }
+      const headers = response.table.cols.map(column => (column.label || "").trim().toLocaleLowerCase());
+      const indexes = {
+        topic: headers.indexOf("topic"),
+        format: headers.indexOf("format"),
+        category: headers.indexOf("information category"),
+        creator: headers.indexOf("creator"),
+        name: headers.indexOf("name"),
+        link: headers.indexOf("link"),
+        comment: headers.indexOf("comment")
+      };
+      for (const required of ["topic", "format", "category", "name", "link"]) {
+        if (indexes[required] < 0) {
+          throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column.`);
+        }
+      }
+      const rows = response.table.rows.map(row => {
+        const value = index => index < 0 ? "" : String(row.c?.[index]?.v ?? "").trim();
+        return {
+          topic: value(indexes.topic),
+          format: value(indexes.format),
+          category: value(indexes.category),
+          creator: value(indexes.creator),
+          name: value(indexes.name),
+          link: value(indexes.link),
+          comment: value(indexes.comment)
+        };
+      }).filter(item => Object.values(item).some(Boolean));
+      const items = rows.filter(item => item.name && /^https?:\/\//i.test(item.link));
+      return { items, omitted: rows.length - items.length };
+    }
+
+    async function refreshFromSheet() {
+      if (refreshing) return;
+      refreshing = true;
+      refreshButton.disabled = true;
+      status.classList.remove("error");
+      status.textContent = "Loading latest sheet data…";
+      try {
+        const { items, omitted } = readSheet(await getSheetResponse());
+        if (!items.length) throw new Error("No complete resources were found in the sheet.");
+        resources = items;
+        populateFilters();
+        render();
+        dataNote.textContent = omitted
+          ? `${omitted} incomplete spreadsheet ${omitted === 1 ? "row was" : "rows were"} left out because it needs a title and a valid link.`
+          : "";
+        status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      } catch (error) {
+        status.classList.add("error");
+        status.textContent = `Could not update from the sheet; showing the saved copy. ${error.message} Check that the sheet is shared with anyone as a viewer and the tab is named “Sheet1”.`;
+        dataNote.textContent = "One incomplete spreadsheet row was left out because it has no resource title or link.";
+      } finally {
+        refreshing = false;
+        refreshButton.disabled = false;
+      }
+    }
+
+    for (const control of Object.values(controls)) {
+      control.addEventListener(control === controls.query ? "input" : "change", render);
+    }
+    document.querySelector("#reset").addEventListener("click", () => {
+      for (const control of Object.values(controls)) control.value = "";
+      render();
+    });
+    refreshButton.addEventListener("click", refreshFromSheet);
+
+    populateFilters();
+    render();
+    refreshFromSheet();
+    window.setInterval(refreshFromSheet, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
