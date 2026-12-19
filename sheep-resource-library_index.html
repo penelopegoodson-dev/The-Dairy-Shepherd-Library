@@ -409,10 +409,11 @@
         throw new Error(response.errors?.[0]?.detailed_message || "Google Sheets returned an invalid response.");
       }
       const headers = response.table.cols.map(column => (column.label || "").trim().toLocaleLowerCase());
+      const informationCategoryIndex = headers.indexOf("information category");
       const indexes = {
         topic: headers.indexOf("topic"),
         format: headers.indexOf("format"),
-        category: headers.indexOf("information category"),
+        category: informationCategoryIndex >= 0 ? informationCategoryIndex : headers.indexOf("category"),
         creator: headers.indexOf("creator"),
         name: headers.indexOf("name"),
         link: headers.indexOf("link"),
@@ -420,7 +421,8 @@
       };
       for (const required of ["topic", "format", "category", "name", "link"]) {
         if (indexes[required] < 0) {
-          throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column.`);
+          const foundHeaders = headers.filter(Boolean).join(", ") || "none";
+          throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column. Columns found: ${foundHeaders}.`);
         }
       }
       const rows = response.table.rows.map(row => {
