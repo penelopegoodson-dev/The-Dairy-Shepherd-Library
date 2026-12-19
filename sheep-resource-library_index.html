@@ -397,8 +397,8 @@
         );
         const url = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`);
         url.searchParams.set("tqx", "out:json");
-        url.searchParams.set("sheet", "Sheet1");
-        url.searchParams.set("headers", "1");
+        url.searchParams.set("gid", "0");
+        url.searchParams.set("headers", "0");
         url.searchParams.set("_", Date.now());
         script.src = url.href;
         document.head.append(script);
@@ -409,12 +409,20 @@
       if (response.status !== "ok" || !response.table) {
         throw new Error(response.errors?.[0]?.detailed_message || "Google Sheets returned an invalid response.");
       }
-      const hasColumnLabels = response.table.cols.some(column => (column.label || "").trim());
-      const headerRow = hasColumnLabels ? null : response.table.rows[0];
-      const headers = response.table.cols.map((column, index) => {
-        const label = column.label || headerRow?.c?.[index]?.v || headerRow?.c?.[index]?.f || "";
-        return String(label).trim().toLocaleLowerCase();
+      const sheetRows = response.table.rows || [];
+      const readCell = (row, index) => String(row.c?.[index]?.v ?? row.c?.[index]?.f ?? "").trim();
+      const normalizeHeader = value => String(value || "").trim().toLocaleLowerCase();
+      const columnHeaders = response.table.cols.map(column => normalizeHeader(column.label));
+      const requiredHeaders = ["topic", "format", "name", "link"];
+      const hasRequiredHeaders = values => requiredHeaders.every(header => values.includes(header)) &&
+        (values.includes("information category") || values.includes("category"));
+      const headerRowIndex = sheetRows.slice(0, 20).findIndex(row => {
+        const values = response.table.cols.map((_, index) => normalizeHeader(readCell(row, index)));
+        return hasRequiredHeaders(values);
       });
+      const headers = headerRowIndex >= 0
+        ? response.table.cols.map((_, index) => normalizeHeader(readCell(sheetRows[headerRowIndex], index)))
+        : columnHeaders;
       const informationCategoryIndex = headers.indexOf("information category");
       const indexes = {
         topic: headers.indexOf("topic"),
@@ -428,12 +436,13 @@
       for (const required of ["topic", "format", "category", "name", "link"]) {
         if (indexes[required] < 0) {
           const foundHeaders = headers.filter(Boolean).join(", ") || "none";
-          throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column. Columns found: ${foundHeaders}.`);
+          const columnIds = response.table.cols.map(column => column.id).filter(Boolean).join(", ") || "none";
+          throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column. Columns found: ${foundHeaders}; ${response.table.cols.length} columns and ${sheetRows.length} rows returned (column IDs: ${columnIds}).`);
         }
       }
-      const dataRows = headerRow ? response.table.rows.slice(1) : response.table.rows;
+      const dataRows = sheetRows.slice(headerRowIndex >= 0 ? headerRowIndex + 1 : 0);
       const rows = dataRows.map(row => {
-        const value = index => index < 0 ? "" : String(row.c?.[index]?.v ?? "").trim();
+        const value = index => index < 0 ? "" : readCell(row, index);
         return {
           topic: value(indexes.topic),
           format: value(indexes.format),
