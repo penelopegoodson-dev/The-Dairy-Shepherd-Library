@@ -398,6 +398,7 @@
         const url = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`);
         url.searchParams.set("tqx", "out:json");
         url.searchParams.set("sheet", "Sheet1");
+        url.searchParams.set("headers", "1");
         url.searchParams.set("_", Date.now());
         script.src = url.href;
         document.head.append(script);
@@ -408,7 +409,12 @@
       if (response.status !== "ok" || !response.table) {
         throw new Error(response.errors?.[0]?.detailed_message || "Google Sheets returned an invalid response.");
       }
-      const headers = response.table.cols.map(column => (column.label || "").trim().toLocaleLowerCase());
+      const hasColumnLabels = response.table.cols.some(column => (column.label || "").trim());
+      const headerRow = hasColumnLabels ? null : response.table.rows[0];
+      const headers = response.table.cols.map((column, index) => {
+        const label = column.label || headerRow?.c?.[index]?.v || headerRow?.c?.[index]?.f || "";
+        return String(label).trim().toLocaleLowerCase();
+      });
       const informationCategoryIndex = headers.indexOf("information category");
       const indexes = {
         topic: headers.indexOf("topic"),
@@ -425,7 +431,8 @@
           throw new Error(`The sheet is missing the required "${required === "category" ? "information category" : required}" column. Columns found: ${foundHeaders}.`);
         }
       }
-      const rows = response.table.rows.map(row => {
+      const dataRows = headerRow ? response.table.rows.slice(1) : response.table.rows;
+      const rows = dataRows.map(row => {
         const value = index => index < 0 ? "" : String(row.c?.[index]?.v ?? "").trim();
         return {
           topic: value(indexes.topic),
